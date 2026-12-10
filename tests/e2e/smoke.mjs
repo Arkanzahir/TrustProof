@@ -66,11 +66,18 @@ await page.getByText("Snapshot public key tidak valid.").waitFor();
 
 const authPage = await browser.newPage();
 await authPage.goto(new URL("/login", process.env.TRUSTPROOF_URL ?? "http://localhost:3000").toString(), { waitUntil: "networkidle" });
-await authPage.getByText("Supabase belum terhubung.").waitFor();
-const registrationResponse = await authPage.request.post(new URL("/api/keys/register/challenge", process.env.TRUSTPROOF_URL ?? "http://localhost:3000").toString(), { data: {} });
-assert.equal(registrationResponse.status(), 503, "Key registration must fail closed without Supabase configuration");
+const configMissing = await authPage.getByText("Supabase belum terhubung.").count() > 0;
+if (configMissing) await authPage.getByText("Supabase belum terhubung.").waitFor();
+else {
+  await authPage.getByRole("heading", { name: "Selamat datang kembali" }).waitFor();
+  await authPage.getByLabel("Email").waitFor();
+}
+const registrationResponse = await authPage.request.post(new URL("/api/keys/register/challenge", process.env.TRUSTPROOF_URL ?? "http://localhost:3000").toString(), {
+  data: {}, headers: { Origin: new URL(process.env.TRUSTPROOF_URL ?? "http://localhost:3000").origin },
+});
+assert.equal(registrationResponse.status(), configMissing ? 503 : 401, "Key registration must require Supabase configuration and an authenticated session");
 await authPage.goto(new URL("/onboarding/keys", process.env.TRUSTPROOF_URL ?? "http://localhost:3000").toString(), { waitUntil: "networkidle" });
-await authPage.getByRole("heading", { name: "Project belum siap" }).waitFor();
+await authPage.getByRole("heading", { name: configMissing ? "Project belum siap" : "Selamat datang kembali" }).waitFor();
 await authPage.setViewportSize({ width: 390, height: 844 });
 assert.equal(await authPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, "Auth page must not overflow on mobile");
 await authPage.close();

@@ -3,7 +3,7 @@
 
 Demo akademik ECC untuk bukti kesepakatan peminjaman barang dua pihak.
 
-> Status 11 Desember 2026: demo lokal interaktif tersedia; project Supabase dan API keys sudah dikonfigurasi lokal. Migrasi awal terpasang; akses SQL untuk server sedang diperbaiki lewat migrasi tambahan. Login/key registration belum diuji end-to-end dan perjanjian tetap lokal. Jangan gunakan untuk perjanjian nyata.
+> Status 11 Desember 2026: demo lokal interaktif tersedia; Supabase tersambung dan kedua migrasi sudah diterapkan. Tabel server dapat diakses. Akun nyata, key registration end-to-end, dan cloud agreement flow belum diuji/diimplementasikan. Jangan gunakan untuk perjanjian nyata.
 
 **Deadline akademik:** 17 Desember 2026, 10.00 WIB · demo maksimal 5 menit.
 

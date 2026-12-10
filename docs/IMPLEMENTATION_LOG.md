@@ -15,19 +15,19 @@ Updated 11 December 2026 (WIB). This log records actual local work; it is not a 
 - `pnpm lint`: pass.
 - `pnpm build`: pass; static home/login/register plus server-rendered API/auth routes and partial-prerender onboarding route.
 - `pnpm audit --prod`: no known vulnerabilities.
-- `pnpm test:e2e`: pass on production build; two keys, owner/borrower review consent, encrypt/decrypt, ECDSA dual signatures, proof download+import, local verify, key persistence after reload, ciphertext tamper detection, private JWK field rejection, mobile 390px (dashboard and auth), missing-configuration fail-closed response, no uncaught browser errors.
+- `pnpm test:e2e`: pass on production build; two keys, owner/borrower review consent, encrypt/decrypt, ECDSA dual signatures, proof download+import, local verify, key persistence after reload, ciphertext tamper detection, private JWK field rejection, mobile 390px (dashboard and auth), configured/unconfigured auth state and unauthenticated key-registration rejection, no uncaught browser errors.
 
 The smoke test uses a fresh ephemeral browser context and synthetic data. It tests both identities in one browser. It does not test cross-device users, hosted auth/database, server challenge replay, RLS, real invitation URLs, cloud persistence, Safari/Firefox, formal accessibility or a <=5 minute human demo.
 
 - Consent flow: owner consent gates initial signing; borrower sees the fully decrypted agreement and verified payload hash, then must explicitly consent before the second signature. E2E confirms both buttons stay disabled until consent and the borrower signs only after review.
 
-- Auth scaffold: Supabase SSR browser/server clients, proxy refresh, email/password login/register, callback, key onboarding, challenge and atomic key-registration routes compile and build. Local configuration now has project URL, Publishable key and server Secret key. Publishable key health check returned HTTP 200; the server key was accepted by the Data API (HTTP 404 because the migration has not yet created `profiles`). No key value was printed. User Auth and key registration have not yet been exercised end to end.
+- Auth scaffold: Supabase SSR browser/server clients, proxy refresh, email/password login/register, callback, key onboarding, challenge and atomic key-registration routes compile and build. Local configuration has project URL, Publishable key and server Secret key. Publishable health check returned HTTP 200. After both SQL migrations were applied, all eight tables returned HTTP 200 through the server key; the registration RPC rejected a null challenge as expected. Keys were not printed. Signed-in Auth and key registration have not been exercised end to end.
 
 ## Supabase schema work
-- Added initial Postgres migration, participant read policies, direct-write revocation, and atomic key-registration RPC. User confirmed initial migration ran; the RPC was detected and rejected a null challenge as expected. Live Data API checks exposed missing service-role SQL grants, so a follow-up grant migration is prepared but not yet applied. See docs/SUPABASE_SETUP.md.
+- Added initial Postgres migration, participant read policies, direct-write revocation, and atomic key-registration RPC. User ran both the initial migration and follow-up server-role grant migration. Live checks confirmed all app tables are available to the server role. Browser-role RLS policies have not been tested with real user sessions. See docs/SUPABASE_SETUP.md.
 
 ## Outstanding release blockers
-- Supabase URL and keys are configured locally and the API keys respond; Auth schema and tables are not initialized until the migration is run. Shared Postgres agreement persistence is not implemented.
+- Supabase URL and keys are configured locally and database tables are available to the server role. A real signed-in key-registration flow still needs a test account. Shared Postgres agreement persistence is not implemented.
 - Key registration challenge routes and one atomic registration RPC are drafted but not run; agreement challenge-response, state transactions and invitations are not implemented. The RLS migration is not applied or tested.
 - Fingerprint out-of-band comparison is described but local demo does not enforce an external trust channel.
 - The inspector and exported proof operate locally; proof records live in localStorage and are not synced or access-controlled.
