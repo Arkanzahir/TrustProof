@@ -1,6 +1,6 @@
 # Implementation log
 
-Updated 10 December 2026 (WIB). This log records actual local work; it is not a security audit or deployment claim.
+Updated 11 December 2026 (WIB). This log records actual local work; it is not a security audit or deployment claim.
 
 ## Delivered locally
 - Next.js App Router + TypeScript, Tailwind CSS 4, Inter and responsive white/teal interface.
@@ -21,13 +21,13 @@ The smoke test uses a fresh ephemeral browser context and synthetic data. It tes
 
 - Consent flow: owner consent gates initial signing; borrower sees the fully decrypted agreement and verified payload hash, then must explicitly consent before the second signature. E2E confirms both buttons stay disabled until consent and the borrower signs only after review.
 
-- Auth scaffold: Supabase SSR browser/server clients, proxy refresh, email/password login/register, callback, key onboarding, challenge and atomic key-registration routes compile and build. The live project credentials are incomplete, so none of these cloud routes have been exercised against Supabase.
+- Auth scaffold: Supabase SSR browser/server clients, proxy refresh, email/password login/register, callback, key onboarding, challenge and atomic key-registration routes compile and build. Local configuration now has project URL, Publishable key and server Secret key. Publishable key health check returned HTTP 200; the server key was accepted by the Data API (HTTP 404 because the migration has not yet created `profiles`). No key value was printed. User Auth and key registration have not yet been exercised end to end.
 
 ## Supabase schema work
-- Added initial Postgres migration, participant read policies, direct-write revocation, and atomic key-registration RPC. It has not been applied to the newly created project because API/DB credentials are not configured. See docs/SUPABASE_SETUP.md.
+- Added initial Postgres migration, participant read policies, direct-write revocation, and atomic key-registration RPC. It has not been applied to the newly created project; apply it once through SQL Editor. See docs/SUPABASE_SETUP.md.
 
 ## Outstanding release blockers
-- Supabase project exists and URL is configured locally; Publishable and service-role keys are still missing. Auth and key registration cannot connect, and shared Postgres agreement persistence is not implemented.
+- Supabase URL and keys are configured locally and the API keys respond; Auth schema and tables are not initialized until the migration is run. Shared Postgres agreement persistence is not implemented.
 - Key registration challenge routes and one atomic registration RPC are drafted but not run; agreement challenge-response, state transactions and invitations are not implemented. The RLS migration is not applied or tested.
 - Fingerprint out-of-band comparison is described but local demo does not enforce an external trust channel.
 - The inspector and exported proof operate locally; proof records live in localStorage and are not synced or access-controlled.

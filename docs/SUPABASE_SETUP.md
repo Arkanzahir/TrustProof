@@ -1,6 +1,6 @@
 # Supabase setup status
 
-The project `siajwnwqbraxadwkjnrs` exists on the Free plan and its status was Healthy in the provided dashboard screenshot (region Mumbai). Its URL is in the ignored local `.env.local`. The Publishable key and service-role key are not available in this workspace. The migration at `supabase/migrations/202612100001_initial.sql`, SSR Auth routes and key-registration endpoints have **not** been connected to or verified against that live project.
+The project `siajwnwqbraxadwkjnrs` exists on the Free plan and its status was Healthy in the provided dashboard screenshot (region Mumbai). Its URL and both keys are now present in ignored local `.env.local`. The Publishable key returned HTTP 200 from Supabase Auth health; the server secret key was accepted by the Data API (HTTP 404 for the not-yet-created `profiles` table). Key values were not printed. The migration remains unapplied, so Auth and key-registration routes have not yet been tested end to end.
 
 ## Schema safeguards in the migration
 - Profiles, public key sets, agreement metadata, immutable version rows, signatures and minimal audit receipts.
@@ -15,9 +15,9 @@ These controls do not make the app cloud-backed yet. Key-registration challenge 
 ## Connect the existing project
 1. In the existing project, turn on email/password Auth and configure `http://localhost:3000/auth/callback` plus the deployed callback URL.
 2. The local `.env.local` already contains `NEXT_PUBLIC_SUPABASE_URL`. Set `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the project's Connect/API Keys panel; it is public configuration.
-3. Set `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` from the project's secret API key. This key is server-only; never put it in `NEXT_PUBLIC_*`, source files, screenshots or chat. `.env.local` is ignored by Git.
-4. Apply the migration to a **new empty project** only after reviewing the SQL. It creates enums, tables, a trigger, grants and policies.
+3. `SUPABASE_SERVICE_ROLE_KEY` contains the project's server-only Secret API key (`sb_secret_...`). Never put it in `NEXT_PUBLIC_*`, source files, screenshots or chat. `.env.local` is ignored by Git.
+4. In the Supabase Dashboard, open **SQL Editor → New query**. Paste and run [`supabase/migrations/202612100001_initial.sql`](../supabase/migrations/202612100001_initial.sql) once. This migration is intended for the new empty project and creates enums, tables, a trigger, grants, policies and an RPC.
 5. Verify policies with anon, user A, user B and outsider C directly against the Data API before enabling cloud UI.
-6. Set the environment before starting `pnpm dev`. On a deployment, make the values available at build time and rebuild. `/login` and `/register` then become active, but agreement/key operations remain local until authenticated key registration, server challenges, RLS reads and transactional writes are implemented and tested. Keep local demo mode labeled separately until every cloud path is tested.
+6. Restart `pnpm dev` after changing environment values. On a deployment, make the values available at build time and rebuild. `/login` and `/register` can then be exercised; agreement/key operations remain local until authenticated key registration, server challenges, RLS reads and transactional writes are implemented and tested. Keep local demo mode labeled separately until every cloud path is tested.
 
 Do not apply this migration over an existing schema without a separate migration review. Do not claim that RLS or Auth works merely because the SQL file exists.
