@@ -1,7 +1,7 @@
 # PRD — TrustProof
 
 Versi 1.0 · 10 Desember 2026 · Bahasa antarmuka utama: Indonesia.
-Status: siap menjadi acuan implementasi; **aplikasi belum diimplementasikan**.
+Status 10 Desember 2026: repository dan dokumen tersedia; demo lokal sebagian berjalan. Auth Supabase, autentikasi kunci ke server, undangan lintas browser, persistence bersama, dan pengujian RLS belum tersedia. **Aplikasi belum memenuhi P0 atau Definition of Done.**
 Deadline mutlak: **17 Desember 2026, 10.00 WIB / 03.00 UTC**. Demo maksimal **5 menit**.
 
 ## 1. Masalah dan tujuan
@@ -128,9 +128,9 @@ Private key disimpan lokal per origin/browser; tidak ada jaminan secure enclave/
 ## 11. Milestones (WIB)
 | Waktu target | Output | Gate sebelum lanjut |
 | --- | --- | --- |
-| 10 Des | Spesifikasi dan repo private | Dokumen lengkap, referensi sanitasi; ini deliverable chat saat ini |
-| 11 Des | Scaffold, Auth, key registry/persistence | Dua browser sign challenge, reload lulus |
-| 12 Des | Encrypted sharing dan payload | A/B decrypt; C/tamper gagal |
+| 10 Des | Spesifikasi, repo private, baseline demo lokal | Repo dan dokumen ada; demo lokal mencakup key lokal, encrypt/decrypt, dua signature, verifier, dan tamper. Belum memenuhi P0 multi-akun |
+| 11 Des | Scaffold Auth, key registry/persistence | Dua browser dengan sign challenge dan reload lulus |
+| 12 Des | Encrypted sharing dan payload lintas browser | A/B decrypt; C/tamper gagal |
 | 13 Des | Freeze, invite, dual signatures | State/race/replay dan RLS lulus |
 | 14 Des | Export, independent verifier, tamper | Verifier offline tidak percaya DB |
 | 15 Des | Desain, responsive, print, UX errors | AC16 dan audit kebocoran lulus |
