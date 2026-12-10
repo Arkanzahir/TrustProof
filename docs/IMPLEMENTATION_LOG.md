@@ -25,13 +25,14 @@ The smoke test uses a fresh ephemeral browser context and synthetic data. It tes
 
 - Cloud workspace: account code/profile, exact-code participant lookup with public JWK thumbprint validation, account dashboard and agreement list routes are implemented and exercised.
 - Cloud two-account acceptance: synthetic owner and borrower used distinct browser contexts. Both logged in and registered signing/encryption keys through signed challenges; owner looked up borrower and created an encrypted agreement; owner froze/signed it; invitation token stayed in URL fragment; borrower consumed it while authenticated as the target account, decrypted and reviewed the text, pinned the owner's fingerprints and signed. Database state reached `completed`. Temporary accounts, challenges, and agreement rows were deleted after the run. Full anon/A/B/C RLS matrix, wrong-account/replay/expiry invitation tests, offline cloud-proof export, and formal security review remain pending.
+- Direct RLS subset: with disposable A/B/C sessions and one synthetic row, A/B could read participant agreement/version rows, C and anon got no such rows, authenticated users could not read invitation/challenge tables or insert agreements, and the invitation-consume transaction RPC was not executable from an authenticated client. Fixtures and users were deleted. This was a targeted check, not the full policy/grant matrix or a substitute for review.
 - UI preview: after each build, local server was restarted; home stylesheet returned HTTP 200 and `/invite` returned 200. Protected profile API returned the expected 401 without a signed-in session.
 
 ## Supabase schema work
 - Added initial Postgres migration, participant read policies, direct-write revocation, atomic key-registration RPC, and transactional agreement/invitation RPC migration. User ran all migrations. Live checks confirmed all app tables are available to the server role and the real cloud flow reached completed. Direct browser-role RLS matrix remains pending. See docs/SUPABASE_SETUP.md.
 
 ## Outstanding release blockers
-- Direct RLS authorization matrix, wrong-account/replay/expiry invitation tests, and broader cross-device/device-loss testing still need testing.
+- Full direct RLS policy/grant matrix, wrong-account/replay/expiry invitation tests, and broader cross-device/device-loss testing still need testing.
 - Key recovery/revocation lifecycle, cloud print view, deletion/retention jobs, deployment and <=5 minute demo rehearsal are not implemented.
 - Fingerprint out-of-band comparison is described but local demo does not enforce an external trust channel.
 - The inspector and exported proof operate locally; proof records live in localStorage and are not synced or access-controlled.

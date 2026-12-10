@@ -17,6 +17,8 @@ Status 11 Desember 2026: **happy path demo lokal dan cloud dua akun berjalan, te
 
 Playwright smoke test mencakup local key persistence, dua signature di satu browser, owner/borrower consent review, ekspor/impor proof, verifikasi lokal, tamper ciphertext, private JWK rejection, auth/onboarding states, fail-closed unauthenticated API, viewport mobile, dan browser errors. Cloud happy path dua akun juga dijalankan manual menggunakan akun sementara; itu tidak menggantikan negative/adversarial tests atau RLS matrix. Lihat bukti dan residual scope di [IMPLEMENTATION_LOG](IMPLEMENTATION_LOG.md).
 
+RLS subset 11 Desember: A/B dapat membaca agreement/version participant; C dan anon tidak mendapat row; invitation/challenge tidak dapat dibaca authenticated; direct agreement insert ditolak; authenticated execute `consume_invitation` ditolak. Lengkapi sisanya pada tabel RLS berikut sebelum menganggap seluruh matriks lulus.
+
 ## 1. Lingkungan dan pelaporan
 Target Chrome dan Edge stabil yang tersedia pada hari implementasi; catat versi aktual, OS, origin dan commit SHA. Dua browser contexts/profiles persistent terpisah untuk A/B, satu C outsider, dan sesi anon. Jangan hanya menekan dua tombol untuk satu user.
 
