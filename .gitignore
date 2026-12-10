@@ -1,0 +1,27 @@
+# Dependencies / build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+# Secrets and local state
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.pkcs8
+*private-key*
+*private_key*
+# Personal data / local artifacts
+*.log
+.DS_Store
+Thumbs.db
+tmp/
+output/
+*.tsbuildinfo
+# Do not commit course PDFs, full screenshots, account exports or real proofs.
