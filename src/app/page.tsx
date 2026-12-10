@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { ArrowDownToLine, ArrowRight, BadgeCheck, Bell, Check, ChevronDown, CircleHelp, Clock3, FileCheck2, FilePlus2, Fingerprint, KeyRound, LockKeyhole, MoreHorizontal, Search, Shield, ShieldCheck, ShieldX, Sparkles, Upload, X } from "lucide-react";
 import { bytes, createPerson, decryptAs, digest, encryptForBoth, fromB64, listPeople, randomId, sign, verifyProof, type Person, type Proof, type Signature, type Header } from "@/lib/crypto";
 import { loadProofs, saveProof } from "@/lib/storage";
@@ -87,7 +88,7 @@ export default function Home() {
       <div className="profile-switch"><div className="profile-avatar">{active?.name.slice(0,1).toUpperCase()??"?"}</div><div className="profile-copy"><b>{active?.name??"Belum ada pengguna"}</b><span>Demo lokal · perangkat ini</span></div><button aria-label="Tambah identitas" onClick={()=>setModal("person")}><MoreHorizontal size={18}/></button></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><div className="crumb">Workspace <span>/</span> {tab==="home"?"Perjanjian":tab==="verify"?"Verifikasi":tab==="inspector"?"Inspector kriptografi":"Kunci & identitas"}</div><div className="top-actions"><div className="secure-pill"><span/>Enkripsi aktif</div><button className="icon-button" aria-label="Bantuan"><CircleHelp size={18}/></button><button className="icon-button" aria-label="Notifikasi"><Bell size={18}/></button><div className="top-avatar">{active?.name.slice(0,1).toUpperCase()??"T"}</div></div></header>
+      <header className="topbar"><div className="crumb">Workspace <span>/</span> {tab==="home"?"Perjanjian":tab==="verify"?"Verifikasi":tab==="inspector"?"Inspector kriptografi":"Kunci & identitas"}</div><div className="top-actions"><div className="secure-pill"><span/>Enkripsi aktif</div><Link className="auth-nav-button" href="/login">Masuk / daftar</Link><button className="icon-button" aria-label="Bantuan"><CircleHelp size={18}/></button><button className="icon-button" aria-label="Notifikasi"><Bell size={18}/></button><div className="top-avatar">{active?.name.slice(0,1).toUpperCase()??"T"}</div></div></header>
       {error&&<div className="error-banner"><ShieldX size={17}/>{error}<button onClick={()=>setError("")} aria-label="Tutup"><X size={16}/></button></div>}
       {tab==="home"&&<div className="page-content">
         <div className="page-heading"><div><div className="eyebrow">RUANG KERJA</div><h1>Perjanjian</h1><p>Kelola dan verifikasi kesepakatan peminjaman barang.</p></div><button className="primary-button" onClick={()=>{if(people.length<2){setError("Buat dua identitas demo terlebih dahulu.");setModal("person");}else{setOwnerId(active?.id??people[0].id);setBorrowerId(people.find(p=>p.id!==active?.id)?.id??people[1].id);setOwnerConsent(false);setModal("new");}}}><FilePlus2 size={17}/>Buat perjanjian</button></div>

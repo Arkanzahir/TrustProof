@@ -15,17 +15,19 @@ Updated 10 December 2026 (WIB). This log records actual local work; it is not a 
 - `pnpm lint`: pass.
 - `pnpm build`: pass; static route /.
 - `pnpm audit --prod`: no known vulnerabilities.
-- `pnpm exec node tests/e2e/smoke.mjs`: pass; two keys, encrypt/decrypt flow, ECDSA dual signatures, actual proof download+import, local verify, private-key persistence after reload, ciphertext tamper turns valid result invalid, mobile width 390px, no uncaught browser errors.
+- `pnpm test:e2e`: pass on production build; two keys, owner/borrower review consent, encrypt/decrypt, ECDSA dual signatures, proof download+import, local verify, key persistence after reload, tamper detection, mobile 390px (dashboard and auth), unconfigured Auth setup state, no uncaught browser errors.
 
 The smoke test uses a fresh ephemeral browser context and synthetic data. It tests both identities in one browser. It does not test cross-device users, hosted auth/database, server challenge replay, RLS, real invitation URLs, cloud persistence, Safari/Firefox, formal accessibility or a <=5 minute human demo.
 
 - Consent flow: owner consent gates initial signing; borrower sees the fully decrypted agreement and verified payload hash, then must explicitly consent before the second signature. E2E confirms both buttons stay disabled until consent and the borrower signs only after review.
 
+- Auth scaffold: Supabase SSR browser/server clients, proxy session refresh, email/password login/register, and callback route compile and build. Auth could not be connected or tested without a project and public configuration.
+
 ## Supabase schema work
 - Added an initial Postgres migration with participant read policies and direct-write revocation. It has not been applied because no project/DB runner is available. See docs/SUPABASE_SETUP.md.
 
 ## Outstanding release blockers
-- Supabase URL, anon key and project are not configured (environment check found all absent); Auth and Postgres persistence are not implemented.
+- Supabase project URL and publishable key are not configured; Auth clients/forms exist but cannot connect, and Postgres persistence is not implemented.
 - Public-key challenge-response server routes, state transactions, invitations are not implemented; the RLS migration is drafted but not applied or tested.
 - Fingerprint out-of-band comparison is described but local demo does not enforce an external trust channel.
 - The inspector and exported proof operate locally; proof records live in localStorage and are not synced or access-controlled.

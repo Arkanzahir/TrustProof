@@ -56,6 +56,13 @@ await page.getByRole("button", { name: /Uji perubahan salinan/ }).click();
 await page.getByText(/Salinan dimodifikasi/).waitFor();
 assert.equal(await page.getByText("Proof belum lengkap atau tidak valid").count(), 1);
 
+const authPage = await browser.newPage();
+await authPage.goto(new URL("/login", process.env.TRUSTPROOF_URL ?? "http://localhost:3000").toString(), { waitUntil: "networkidle" });
+await authPage.getByText("Supabase belum terhubung.").waitFor();
+await authPage.setViewportSize({ width: 390, height: 844 });
+assert.equal(await authPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, "Auth page must not overflow on mobile");
+await authPage.close();
+
 await page.setViewportSize({ width: 390, height: 844 });
 const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 assert.equal(mobileOverflow, false, "Mobile layout must not overflow horizontally");

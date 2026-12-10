@@ -1,7 +1,7 @@
 # PRD — TrustProof
 
 Versi 1.0 · 10 Desember 2026 · Bahasa antarmuka utama: Indonesia.
-Status 10 Desember 2026: repository dan dokumen tersedia; demo lokal sebagian berjalan. Auth Supabase, autentikasi kunci ke server, undangan lintas browser, persistence bersama, dan pengujian RLS belum tersedia. **Aplikasi belum memenuhi P0 atau Definition of Done.**
+Status 10 Desember 2026: repository dan dokumen tersedia; demo lokal sebagian berjalan; halaman Auth dan klien SSR sudah disiapkan namun belum dikonfigurasi. Autentikasi kunci ke server, undangan lintas browser, persistence bersama, dan pengujian RLS belum tersedia. **Aplikasi belum memenuhi P0 atau Definition of Done.**
 Deadline mutlak: **17 Desember 2026, 10.00 WIB / 03.00 UTC**. Demo maksimal **5 menit**.
 
 ## 1. Masalah dan tujuan

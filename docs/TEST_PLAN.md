@@ -1,6 +1,8 @@
 # Test plan — TrustProof
 
-Status awal: **belum ada aplikasi dan belum ada tes implementasi yang dijalankan**. Tabel ini adalah kewajiban pengujian, bukan laporan kelulusan. Seluruh kasus di bawah P0 kecuali yang ditandai P1. Gunakan data sintetis, bukan private key/dokumen nyata.
+Status 10 Desember 2026: **demo lokal sebagian berjalan dan smoke test Playwright tersedia; belum memenuhi P0 penuh**. Tabel ini adalah kewajiban pengujian, bukan laporan kelulusan. Seluruh kasus di bawah P0 kecuali yang ditandai P1. Gunakan data sintetis, bukan private key/dokumen nyata.
+
+Smoke test saat ini mencakup local key persistence, dua signature di satu browser, owner/borrower consent review, ekspor/impor proof, verifikasi lokal, tamper ciphertext, auth setup state tanpa env, viewport mobile, dan browser errors. Hasil hanya berlaku bagi subset ini; lihat [IMPLEMENTATION_LOG](IMPLEMENTATION_LOG.md). Supabase Auth live, dua akun, server challenges, invitation, DB transactions, dan RLS belum dites karena project belum tersedia.
 
 ## 1. Lingkungan dan pelaporan
 Target Chrome dan Edge stabil yang tersedia pada hari implementasi; catat versi aktual, OS, origin dan commit SHA. Dua browser contexts/profiles persistent terpisah untuk A/B, satu C outsider, dan sesi anon. Jangan hanya menekan dua tombol untuk satu user.
@@ -115,4 +117,4 @@ Verifier P0 perlu pure library tanpa network plus entrypoint mandiri/CLI dengan 
 - Naskah demo PRD selesai <=5 menit; video fallback diberi label bila digunakan.
 - Hasil pengujian dan limitation nyata dicatat, status README diperbarui hanya berdasarkan evidence.
 
-Deliverable saat ini hanya dokumen dan crop referensi; gate implementasi di atas **belum dijalankan**.
+Deliverable saat ini mencakup dokumen, crop referensi, dan demo lokal parsial. Gate P0 penuh di atas **belum lulus**.
