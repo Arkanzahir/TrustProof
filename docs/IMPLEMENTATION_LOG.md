@@ -24,7 +24,7 @@ The smoke test uses a fresh ephemeral browser context and synthetic data. It tes
 - Auth scaffold: Supabase SSR browser/server clients, proxy refresh, email/password login/register, callback, key onboarding, challenge and atomic key-registration routes compile and build. Local configuration now has project URL, Publishable key and server Secret key. Publishable key health check returned HTTP 200; the server key was accepted by the Data API (HTTP 404 because the migration has not yet created `profiles`). No key value was printed. User Auth and key registration have not yet been exercised end to end.
 
 ## Supabase schema work
-- Added initial Postgres migration, participant read policies, direct-write revocation, and atomic key-registration RPC. It has not been applied to the newly created project; apply it once through SQL Editor. See docs/SUPABASE_SETUP.md.
+- Added initial Postgres migration, participant read policies, direct-write revocation, and atomic key-registration RPC. User confirmed initial migration ran; the RPC was detected and rejected a null challenge as expected. Live Data API checks exposed missing service-role SQL grants, so a follow-up grant migration is prepared but not yet applied. See docs/SUPABASE_SETUP.md.
 
 ## Outstanding release blockers
 - Supabase URL and keys are configured locally and the API keys respond; Auth schema and tables are not initialized until the migration is run. Shared Postgres agreement persistence is not implemented.
