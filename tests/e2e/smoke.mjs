@@ -17,6 +17,12 @@ async function addIdentity(name) {
 }
 await addIdentity("Pemilik Demo");
 await addIdentity("Peminjam Demo");
+await page.reload({ waitUntil: "networkidle" });
+assert.equal(await page.locator(".key-status").count(), 0);
+await page.getByRole("button", { name: "Kunci & identitas" }).click();
+await page.getByText("Pemilik Demo", { exact: true }).waitFor();
+assert.equal(await page.locator(".key-status").count(), 2);
+await page.getByRole("button", { name: "Perjanjian", exact: true }).click();
 
 await page.getByRole("button", { name: "Buat perjanjian" }).first().click();
 await page.getByLabel("Barang yang dipinjam").fill("Kamera Uji TrustProof");

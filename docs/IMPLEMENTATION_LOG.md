@@ -15,7 +15,7 @@ Updated 10 December 2026 (WIB). This log records actual local work; it is not a 
 - `pnpm lint`: pass.
 - `pnpm build`: pass; static route /.
 - `pnpm audit --prod`: no known vulnerabilities.
-- `pnpm exec node tests/e2e/smoke.mjs`: pass; two keys, encrypt/decrypt flow, ECDSA dual signatures, actual proof download+import, local verify, ciphertext tamper turns valid result invalid, mobile width 390px, no uncaught browser errors.
+- `pnpm exec node tests/e2e/smoke.mjs`: pass; two keys, encrypt/decrypt flow, ECDSA dual signatures, actual proof download+import, local verify, private-key persistence after reload, ciphertext tamper turns valid result invalid, mobile width 390px, no uncaught browser errors.
 
 The smoke test uses a fresh ephemeral browser context and synthetic data. It tests both identities in one browser. It does not test cross-device users, hosted auth/database, server challenge replay, RLS, real invitation URLs, cloud persistence, Safari/Firefox, formal accessibility or a <=5 minute human demo.
 
