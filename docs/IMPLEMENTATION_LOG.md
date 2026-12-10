@@ -19,6 +19,8 @@ Updated 10 December 2026 (WIB). This log records actual local work; it is not a 
 
 The smoke test uses a fresh ephemeral browser context and synthetic data. It tests both identities in one browser. It does not test cross-device users, hosted auth/database, server challenge replay, RLS, real invitation URLs, cloud persistence, Safari/Firefox, formal accessibility or a <=5 minute human demo.
 
+- Consent flow: owner consent gates initial signing; borrower sees the fully decrypted agreement and verified payload hash, then must explicitly consent before the second signature. E2E confirms both buttons stay disabled until consent and the borrower signs only after review.
+
 ## Supabase schema work
 - Added an initial Postgres migration with participant read policies and direct-write revocation. It has not been applied because no project/DB runner is available. See docs/SUPABASE_SETUP.md.
 

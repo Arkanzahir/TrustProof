@@ -8,6 +8,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 await page.goto(process.env.TRUSTPROOF_URL ?? "http://localhost:3000", { waitUntil: "networkidle" });
+await page.getByText("Memuat kunci lokal…").waitFor({ state: "hidden" });
 
 async function addIdentity(name) {
   await page.getByRole("button", { name: "Tambah identitas" }).click();
@@ -20,16 +21,24 @@ await addIdentity("Peminjam Demo");
 await page.reload({ waitUntil: "networkidle" });
 assert.equal(await page.locator(".key-status").count(), 0);
 await page.getByRole("button", { name: "Kunci & identitas" }).click();
-await page.getByText("Pemilik Demo", { exact: true }).waitFor();
+await page.getByRole("heading", { name: "Pemilik Demo" }).waitFor();
 assert.equal(await page.locator(".key-status").count(), 2);
 await page.getByRole("button", { name: "Perjanjian", exact: true }).click();
 
 await page.getByRole("button", { name: "Buat perjanjian" }).first().click();
 await page.getByLabel("Barang yang dipinjam").fill("Kamera Uji TrustProof");
+assert.equal(await page.getByRole("button", { name: /Kunci versi & tanda tangan pemilik/ }).isDisabled(), true);
+await page.getByLabel(/Saya telah membaca preview/).check();
 await page.getByRole("button", { name: /Kunci versi & tanda tangan pemilik/ }).click();
 await page.getByRole("heading", { name: "Kesepakatan peminjaman" }).waitFor();
-await page.once("dialog", (dialog) => dialog.accept());
 await page.getByRole("button", { name: /Tinjau & tanda tangani/ }).click();
+await page.getByRole("heading", { name: "Periksa isi kesepakatan" }).waitFor();
+await page.getByRole("heading", { name: "Peminjaman Kamera Uji TrustProof" }).waitFor();
+const consent = page.getByLabel(/Saya telah membaca isi di atas/);
+await consent.waitFor();
+assert.equal(await page.getByRole("button", { name: /Setujui & tanda tangani/ }).isDisabled(), true);
+await consent.check();
+await page.getByRole("button", { name: /Setujui & tanda tangani/ }).click();
 await page.getByText("Tanda tangan peminjam valid. Dua signature dapat diverifikasi.").waitFor();
 
 const downloadEvent = page.waitForEvent("download");
