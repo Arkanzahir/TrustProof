@@ -1,6 +1,6 @@
 # Architecture & protocol contract
 
-Versi 1.0 · spesifikasi untuk implementasi, belum ada kode/migrasi.
+Versi 1.0 · kontrak protokol; demo lokal tersedia, migrasi Supabase awal belum dijalankan.
 Normatif: MUST/wajib = gate P0. Perubahan protokol memerlukan schema version baru, fixture dan update dokumen.
 
 ## 1. Batas komponen
@@ -27,7 +27,7 @@ src/lib/crypto/                jcs, schema, keys, ecdsa, ecdh, envelopes
 src/lib/verifier/              pure local verification; no API dependency
 src/lib/client/key-store/      IndexedDB + fingerprint pins
 src/lib/server/               session, authorization, challenge, persistence
-supabase/migrations/          schema, grants, RLS, transactional RPC
+supabase/migrations/          initial schema/grants/RLS (not applied; transactional RPC pending)
 tests/crypto/ tests/api/ tests/rls/ tests/e2e/
 ```
 

@@ -19,9 +19,12 @@ Updated 10 December 2026 (WIB). This log records actual local work; it is not a 
 
 The smoke test uses a fresh ephemeral browser context and synthetic data. It tests both identities in one browser. It does not test cross-device users, hosted auth/database, server challenge replay, RLS, real invitation URLs, cloud persistence, Safari/Firefox, formal accessibility or a <=5 minute human demo.
 
+## Supabase schema work
+- Added an initial Postgres migration with participant read policies and direct-write revocation. It has not been applied because no project/DB runner is available. See docs/SUPABASE_SETUP.md.
+
 ## Outstanding release blockers
-- Supabase URL/anon key/service project are not configured (environment check found all absent); Auth and Postgres persistence are not implemented.
-- Public-key challenge-response server routes, state transactions, invitations and RLS migrations are not implemented.
+- Supabase URL, anon key and project are not configured (environment check found all absent); Auth and Postgres persistence are not implemented.
+- Public-key challenge-response server routes, state transactions, invitations are not implemented; the RLS migration is drafted but not applied or tested.
 - Fingerprint out-of-band comparison is described but local demo does not enforce an external trust channel.
 - The inspector and exported proof operate locally; proof records live in localStorage and are not synced or access-controlled.
 - Recovery, key revocation history, deletion/retention jobs, deployment and demo rehearsal are not implemented.

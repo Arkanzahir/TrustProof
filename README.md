@@ -42,7 +42,7 @@ Tes browser membutuhkan Microsoft Edge terpasang. Dapat mengganti lokasinya mela
 - Print menghasilkan representasi untuk dibaca, bukan PDF PAdES.
 
 ## Batas yang belum selesai
-Supabase Auth, akun jarak jauh, penyimpanan Postgres bersama, autentikasi public-key challenge pada server, RLS, invitation lintas perangkat dan recovery belum tersedia. Karena itu dua identitas dalam demo lokal bisa dijalankan pada browser yang sama. Jangan menganggap status akun, timestamp receipt atau fingerprint sebagai verifikasi identitas dunia nyata.
+Supabase Auth, akun jarak jauh, penyimpanan Postgres bersama, autentikasi public-key challenge pada server, invitation lintas perangkat dan recovery belum tersedia. Rancangan migrasi RLS ada di [SUPABASE_SETUP](docs/SUPABASE_SETUP.md), tetapi belum dijalankan atau diuji. Karena itu dua identitas dalam demo lokal bisa dijalankan pada browser yang sama. Jangan menganggap status akun, timestamp receipt atau fingerprint sebagai verifikasi identitas dunia nyata.
 
 Roadmap untuk menutup gap ada di [PRD](PRD.md). Protokol ada di [ARCHITECTURE](docs/ARCHITECTURE.md), batas keamanan di [SECURITY](docs/SECURITY.md), dan tahapan kerja/tes di [TEST_PLAN](docs/TEST_PLAN.md).
 
