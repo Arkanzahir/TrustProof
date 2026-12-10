@@ -1,0 +1,49 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const executablePath = process.env.PLAYWRIGHT_BROWSER ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const browser = await chromium.launch({ headless: true, executablePath });
+const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+const errors = [];
+page.on("pageerror", (error) => errors.push(error.message));
+await page.goto(process.env.TRUSTPROOF_URL ?? "http://localhost:3000", { waitUntil: "networkidle" });
+
+async function addIdentity(name) {
+  await page.getByRole("button", { name: "Tambah identitas" }).click();
+  await page.getByLabel("Nama tampilan").fill(name);
+  await page.getByRole("button", { name: "Buat kunci", exact: true }).click();
+  await page.getByText("Identitas kriptografi berhasil dibuat di browser ini.").waitFor();
+}
+await addIdentity("Pemilik Demo");
+await addIdentity("Peminjam Demo");
+
+await page.getByRole("button", { name: "Buat perjanjian" }).first().click();
+await page.getByLabel("Barang yang dipinjam").fill("Kamera Uji TrustProof");
+await page.getByRole("button", { name: /Kunci versi & tanda tangan pemilik/ }).click();
+await page.getByRole("heading", { name: "Kesepakatan peminjaman" }).waitFor();
+await page.once("dialog", (dialog) => dialog.accept());
+await page.getByRole("button", { name: /Tinjau & tanda tangani/ }).click();
+await page.getByText("Tanda tangan peminjam valid. Dua signature dapat diverifikasi.").waitFor();
+
+const downloadEvent = page.waitForEvent("download");
+await page.getByRole("button", { name: "Ekspor proof JSON" }).click();
+const download = await downloadEvent;
+const proofFile = await download.path();
+const proofBytes = await readFile(proofFile);
+const proof = JSON.parse(proofBytes.toString("utf8"));
+assert.equal(proof.signatures.length, 2);
+await page.locator(".details-dialog .close-button").click();
+await page.getByRole("button", { name: "Verifikasi", exact: true }).click();
+await page.locator('input[type="file"]').setInputFiles({ name: "agreement.json", mimeType: "application/json", buffer: proofBytes });
+await page.getByText("Proof valid · 2/2").waitFor();
+await page.getByRole("button", { name: /Uji perubahan salinan/ }).click();
+await page.getByText(/Salinan dimodifikasi/).waitFor();
+assert.equal(await page.getByText("Proof belum lengkap atau tidak valid").count(), 1);
+
+await page.setViewportSize({ width: 390, height: 844 });
+const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+assert.equal(mobileOverflow, false, "Mobile layout must not overflow horizontally");
+assert.deepEqual(errors, [], "Browser must not report uncaught page errors");
+await browser.close();
+console.log("PASS: dual ECDSA signatures, local proof verification, tamper detection, mobile viewport, no uncaught browser errors.");
