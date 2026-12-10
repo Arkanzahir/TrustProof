@@ -1,7 +1,7 @@
 # PRD — TrustProof
 
 Versi 1.0 · diperbarui 11 Desember 2026 · Bahasa antarmuka utama: Indonesia.
-Status 11 Desember 2026: demo lokal dan cloud account workspace tersedia. Project Supabase, API keys, schema awal, dan grant server sudah aktif; endpoint profil/kode akun, participant lookup, encrypted freeze, invitation consume, proof detail, serta borrower-sign challenge/transaction sudah ditulis. Migration transaksi perjanjian masih perlu dijalankan. Dua akun nyata, RLS, invitation, dan dual signatures cloud belum diuji end-to-end. **P0 dan Definition of Done belum terpenuhi.**
+Status 11 Desember 2026: local demo dan cloud account/agreement flow tersedia. Tiga migrations Supabase aktif. Happy path dua akun (Auth, signed key registration, encrypted agreement, invitation, two signatures, completed state) telah dijalankan dengan data sintetis dalam browser contexts terpisah dan dibersihkan sesudahnya. Matriks RLS langsung, wrong-account/replay/expiry adversarial checks, independent verification atas cloud export, latihan lima menit, dan audit keamanan masih pending. **P0 penuh dan Definition of Done belum terpenuhi.**
 Deadline mutlak: **17 Desember 2026, 10.00 WIB / 03.00 UTC**. Demo maksimal **5 menit**.
 
 ## 1. Masalah dan tujuan

@@ -1,6 +1,6 @@
 # Implementation log
 
-Updated 11 December 2026 (WIB). This log records actual local work; it is not a security audit or deployment claim.
+Updated 11 December 2026 (WIB). This log records actual local and test-project work; it is not a security audit or deployment claim.
 
 ## Delivered locally
 - Next.js App Router + TypeScript, Tailwind CSS 4, Inter and responsive white/teal interface.
@@ -21,17 +21,17 @@ The smoke test uses a fresh ephemeral browser context and synthetic data. It tes
 
 - Consent flow: owner consent gates initial signing; borrower sees the fully decrypted agreement and verified payload hash, then must explicitly consent before the second signature. E2E confirms both buttons stay disabled until consent and the borrower signs only after review.
 
-- Auth scaffold: Supabase SSR browser/server clients, proxy refresh, email/password login/register, callback, key onboarding, challenge and atomic key-registration routes compile and build. Local configuration has project URL, Publishable key and server Secret key. Publishable health check returned HTTP 200. After both SQL migrations were applied, all eight tables returned HTTP 200 through the server key; the registration RPC rejected a null challenge as expected. Keys were not printed. Signed-in Auth and key registration have not been exercised end to end.
+- Auth: Supabase SSR browser/server clients, proxy refresh, email/password login/register, callback, key onboarding, challenge and atomic key-registration routes compile and build. Local config values were never printed. Auth admin create/delete succeeded for a disposable synthetic account. Publishable health check returned HTTP 200. All three migrations are applied; eight app tables returned HTTP 200 through the server key; the registration RPC rejected invalid inputs.
 
-- Cloud workspace: account code/profile, exact-code participant lookup with public JWK thumbprint validation, account dashboard and agreement list routes are implemented.
-- Agreement flow in source: browser encrypts to the registered borrower key, verifies its own decrypted preview, pins both fingerprints only after explicit out-of-band comparison, owner freezes/signs through a challenge, and creates an account-bound invitation URL using a browser fragment token. Borrower invitation consume, detail proof verification/decryption, explicit fingerprint pin and second signature routes are implemented. The migration adding the required transaction RPCs is still pending; no signed-in two-account run has passed yet.
+- Cloud workspace: account code/profile, exact-code participant lookup with public JWK thumbprint validation, account dashboard and agreement list routes are implemented and exercised.
+- Cloud two-account acceptance: synthetic owner and borrower used distinct browser contexts. Both logged in and registered signing/encryption keys through signed challenges; owner looked up borrower and created an encrypted agreement; owner froze/signed it; invitation token stayed in URL fragment; borrower consumed it while authenticated as the target account, decrypted and reviewed the text, pinned the owner's fingerprints and signed. Database state reached `completed`. Temporary accounts, challenges, and agreement rows were deleted after the run. Full anon/A/B/C RLS matrix, wrong-account/replay/expiry invitation tests, offline cloud-proof export, and formal security review remain pending.
 - UI preview: after each build, local server was restarted; home stylesheet returned HTTP 200 and `/invite` returned 200. Protected profile API returned the expected 401 without a signed-in session.
 
 ## Supabase schema work
-- Added initial Postgres migration, participant read policies, direct-write revocation, and atomic key-registration RPC. User ran both the initial migration and follow-up server-role grant migration. Live checks confirmed all app tables are available to the server role. Browser-role RLS policies have not been tested with real user sessions. See docs/SUPABASE_SETUP.md.
+- Added initial Postgres migration, participant read policies, direct-write revocation, atomic key-registration RPC, and transactional agreement/invitation RPC migration. User ran all migrations. Live checks confirmed all app tables are available to the server role and the real cloud flow reached completed. Direct browser-role RLS matrix remains pending. See docs/SUPABASE_SETUP.md.
 
 ## Outstanding release blockers
-- Agreement transaction migration remains unapplied; a real two-account sign/freeze/consume flow and RLS user/outsider matrix still need testing.
+- Direct RLS authorization matrix, wrong-account/replay/expiry invitation tests, and broader cross-device/device-loss testing still need testing.
 - Key recovery/revocation lifecycle, cloud print view, deletion/retention jobs, deployment and <=5 minute demo rehearsal are not implemented.
 - Fingerprint out-of-band comparison is described but local demo does not enforce an external trust channel.
 - The inspector and exported proof operate locally; proof records live in localStorage and are not synced or access-controlled.

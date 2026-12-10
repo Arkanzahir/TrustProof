@@ -1,8 +1,8 @@
 # Test plan — TrustProof
 
-## Cloud two-account acceptance (pending transaction migration)
+## Cloud two-account acceptance (basic flow passed; adversarial checks pending)
 
-1. Apply `supabase/migrations/202612110002_agreement_transactions.sql` once after the initial schema and server grants.
+1. The configured academic test project has `supabase/migrations/202612110002_agreement_transactions.sql` applied. Verify migration status before repeating on another project.
 2. Use two distinct browser profiles. Register/log in A and B; register a separate ECDSA/ECDH key set in each profile. Record both account codes.
 3. From A, look up B by exact account code. Compare both full fingerprints through a separate channel; change either key in a test fixture and confirm freeze is rejected.
 4. Create a synthetic loan with A. Confirm the plaintext preview matches the encrypted/decrypted payload, the owner signs once, state is `awaiting_borrower`, and the invitation fragment contains no secret key or agreement plaintext.
@@ -11,11 +11,11 @@
 7. Repeat invitation consume as account C, sign as A, replay B's challenge, change the payload after freeze, and directly query as anon/C. All must fail without disclosing plaintext.
 8. Use synthetic names, dates and terms only. Run this on an empty academic/test project; keep or clean up test records only through a separately reviewed admin-only SQL procedure.
 
-The transaction migration has not been applied and these live steps have not passed. Local E2E covers the separate same-browser demo only; it does not count as cloud acceptance.
+**Observed 11 Dec 2026:** steps 1–6's core path was exercised with disposable synthetic accounts in distinct browser contexts: Auth, signed key registration, account lookup, encrypted agreement creation, owner signature/freeze, invitation-fragment consume by the target account, borrower decryption/review/fingerprint pin, borrower signature and database `completed` state. Synthetic data was deleted afterward. This establishes a basic cloud happy path only. Steps 3's key-mismatch negative fixture, step 7's outsider/replay checks, independent offline verification of the cloud export, and direct RLS matrix below remain pending.
 
-Status 10 Desember 2026: **demo lokal sebagian berjalan dan smoke test Playwright tersedia; belum memenuhi P0 penuh**. Tabel ini adalah kewajiban pengujian, bukan laporan kelulusan. Seluruh kasus di bawah P0 kecuali yang ditandai P1. Gunakan data sintetis, bukan private key/dokumen nyata.
+Status 11 Desember 2026: **happy path demo lokal dan cloud dua akun berjalan, tetapi belum memenuhi P0 penuh**. Tabel ini adalah kewajiban pengujian, bukan klaim sertifikasi atau keamanan produksi. Seluruh kasus di bawah P0 kecuali yang ditandai P1. Gunakan data sintetis, bukan private key/dokumen nyata.
 
-Smoke test saat ini mencakup local key persistence, dua signature di satu browser, owner/borrower consent review, ekspor/impor proof, verifikasi lokal, tamper ciphertext, private JWK rejection, Auth/onboarding setup state, API fail-closed tanpa keys, viewport mobile, dan browser errors. Hasil hanya berlaku bagi subset ini; lihat [IMPLEMENTATION_LOG](IMPLEMENTATION_LOG.md). Supabase Auth live, signed key registration, dua akun, invitation, DB transactions, dan RLS belum dites karena API keys belum dikonfigurasi dan migration belum diterapkan.
+Playwright smoke test mencakup local key persistence, dua signature di satu browser, owner/borrower consent review, ekspor/impor proof, verifikasi lokal, tamper ciphertext, private JWK rejection, auth/onboarding states, fail-closed unauthenticated API, viewport mobile, dan browser errors. Cloud happy path dua akun juga dijalankan manual menggunakan akun sementara; itu tidak menggantikan negative/adversarial tests atau RLS matrix. Lihat bukti dan residual scope di [IMPLEMENTATION_LOG](IMPLEMENTATION_LOG.md).
 
 ## 1. Lingkungan dan pelaporan
 Target Chrome dan Edge stabil yang tersedia pada hari implementasi; catat versi aktual, OS, origin dan commit SHA. Dua browser contexts/profiles persistent terpisah untuk A/B, satu C outsider, dan sesi anon. Jangan hanya menekan dua tombol untuk satu user.

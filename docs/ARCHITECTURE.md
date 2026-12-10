@@ -19,7 +19,7 @@ Frontend: Next.js App Router + TypeScript strict, Tailwind, shadcn/ui. Komponen 
 
 Backend: Node runtime route handlers dengan Web Crypto publik untuk verifikasi ECDSA. Supabase Auth memvalidasi akun/sesi; Postgres menerapkan constraints dan transaksi. Tidak ada fungsi decrypt server. Pilih paket versi didukung saat implementasi, commit lockfile dan catat versi aktual.
 
-Struktur implementasi yang disarankan:
+Struktur implementasi saat ini (ringkasan; lihat `src/` untuk sumber lengkap):
 ```text
 src/app/                       pages + route handlers
 src/components/                UI reusable
@@ -27,7 +27,7 @@ src/lib/crypto/                jcs, schema, keys, ecdsa, ecdh, envelopes
 src/lib/verifier/              pure local verification; no API dependency
 src/lib/client/key-store/      IndexedDB + fingerprint pins
 src/lib/server/               session, authorization, challenge, persistence
-supabase/migrations/          initial schema/grants/RLS (not applied; transactional RPC pending)
+supabase/migrations/          initial schema/grants/RLS/transactional RPCs (applied on configured test project)
 tests/crypto/ tests/api/ tests/rls/ tests/e2e/
 ```
 
