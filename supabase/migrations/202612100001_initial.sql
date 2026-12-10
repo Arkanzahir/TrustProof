@@ -114,7 +114,8 @@ create table public.auth_challenges (
   id uuid primary key,
   user_id uuid not null references public.profiles(user_id) on delete cascade,
   session_binding text not null,
-  signing_kid text not null references public.key_sets(signing_kid),
+  -- Candidate key thumbprint is not yet in key_sets during first registration.
+  signing_kid text not null,
   action text not null,
   request_hash text not null,
   challenge_message jsonb not null,
@@ -125,6 +126,8 @@ create table public.auth_challenges (
 );
 
 create index challenges_expiry on public.auth_challenges(expires_at);
+create index challenges_pending_user_action on public.auth_challenges(user_id, action, expires_at)
+  where consumed_at is null;
 
 create table public.audit_events (
   id uuid primary key default extensions.gen_random_uuid(),
@@ -196,3 +199,65 @@ grant select on public.key_sets, public.agreements, public.agreement_versions,
   public.signatures, public.audit_events to authenticated;
 grant select, update(display_name) on public.profiles to authenticated;
 revoke all on function public.handle_new_auth_user() from public, anon, authenticated;
+
+-- Consume an initial key-registration challenge and insert the candidate key set atomically.
+create function public.register_key_set_from_challenge(
+  p_challenge_id uuid,
+  p_user_id uuid,
+  p_session_binding text,
+  p_request_hash text,
+  p_signing_kid text,
+  p_encryption_kid text,
+  p_signing_public_jwk jsonb,
+  p_encryption_public_jwk jsonb,
+  p_registration_proof jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  challenge public.auth_challenges%rowtype;
+  new_key_set_id uuid;
+begin
+  update public.auth_challenges
+    set consumed_at = now()
+    where id = p_challenge_id
+      and user_id = p_user_id
+      and session_binding = p_session_binding
+      and action = 'register_key_set'
+      and signing_kid = p_signing_kid
+      and request_hash = p_request_hash
+      and expires_at > now()
+      and consumed_at is null
+    returning * into challenge;
+
+  if not found then
+    raise exception using errcode = 'P0001', message = 'challenge_invalid_or_consumed';
+  end if;
+
+  if challenge.challenge_message -> 'signingPublicJwk' <> p_signing_public_jwk
+     or challenge.challenge_message -> 'encryptionPublicJwk' <> p_encryption_public_jwk
+     or challenge.challenge_message ->> 'encryptionKid' <> p_encryption_kid then
+    raise exception using errcode = 'P0001', message = 'challenge_candidate_mismatch';
+  end if;
+
+  insert into public.key_sets (
+    user_id, signing_kid, encryption_kid, signing_public_jwk,
+    encryption_public_jwk, registration_proof
+  ) values (
+    p_user_id, p_signing_kid, p_encryption_kid, p_signing_public_jwk,
+    p_encryption_public_jwk, p_registration_proof
+  ) returning id into new_key_set_id;
+
+  return new_key_set_id;
+end;
+$$;
+
+revoke all on function public.register_key_set_from_challenge(
+  uuid, uuid, text, text, text, text, jsonb, jsonb, jsonb
+) from public, anon, authenticated;
+grant execute on function public.register_key_set_from_challenge(
+  uuid, uuid, text, text, text, text, jsonb, jsonb, jsonb
+) to service_role;

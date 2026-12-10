@@ -3,7 +3,7 @@
 
 Demo akademik ECC untuk bukti kesepakatan peminjaman barang dua pihak.
 
-> Status 10 Desember 2026: demo lokal interaktif tersedia; halaman login/daftar dan klien SSR Supabase sudah disiapkan, tetapi belum ada project yang dikonfigurasi. Auth aktif, Postgres, registry bersama, challenge-response, undangan lintas perangkat, RLS teruji dan deployment belum tersedia. Jangan gunakan untuk perjanjian nyata.
+> Status 10 Desember 2026: demo lokal interaktif tersedia; project Supabase Free sudah dibuat dan URL-nya tersimpan lokal. Halaman Auth, onboarding kunci dan endpoint proof-of-possession sudah disiapkan; Publishable key dan server secret belum diisi, sehingga koneksi serta seluruh alur cloud belum berjalan. Jangan gunakan untuk perjanjian nyata.
 
 **Deadline akademik:** 17 Desember 2026, 10.00 WIB · demo maksimal 5 menit.
 
@@ -17,7 +17,7 @@ pnpm dev
 
 Buka http://localhost:3000. Buat dua identitas demo; buat perjanjian, lalu tanda tangani sebagai peminjam. Kunci berada pada IndexedDB browser ini, sedangkan proof terenkripsi disimpan pada localStorage browser ini. Browser/profil lain memulai dari data lokalnya sendiri.
 
-Untuk mengaktifkan halaman login/daftar, salin `.env.example` menjadi `.env.local`, lalu isi Project URL dan Publishable key dari Supabase. Setup project dan batas fitur cloud ada di [SUPABASE_SETUP](docs/SUPABASE_SETUP.md). Auth belum menghubungkan identitas ECC lokal ke akun.
+Project URL sudah berada di `.env.local` (file ini diabaikan Git). Untuk mengaktifkan login/daftar dan registrasi kunci, isi `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` dan `SUPABASE_SERVICE_ROLE_KEY` dari dashboard project, lalu mulai ulang Next.js. Jangan bagikan atau commit server key. Setup dan batas fitur cloud ada di [SUPABASE_SETUP](docs/SUPABASE_SETUP.md). Agreement demo masih lokal.
 
 Gunakan dua identitas sintetis; ini demo satu perangkat, bukan akun cloud/multi-perangkat. Hapus data situs hanya bila siap kehilangan private key lokal. Password/key recovery belum tersedia.
 

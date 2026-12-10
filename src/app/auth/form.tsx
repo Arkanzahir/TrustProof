@@ -29,7 +29,7 @@ export function AuthForm({ mode, configured }: { mode: "login" | "register"; con
           password,
           options: {
             data: { display_name: displayName.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fonboarding%2Fkeys`,
           },
         });
         if (error) throw error;
@@ -37,7 +37,7 @@ export function AuthForm({ mode, configured }: { mode: "login" | "register"; con
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
-        router.replace("/");
+        router.replace("/onboarding/keys");
         router.refresh();
       }
     } catch {

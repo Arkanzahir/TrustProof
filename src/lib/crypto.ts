@@ -23,6 +23,20 @@ export const digest = async (data: BufferSource) => toB64(await crypto.subtle.di
 export const fingerprint = async (key: JsonWebKey) => digest(bytes({ crv: key.crv, kty: key.kty, x: key.x, y: key.y }));
 export const randomId = () => crypto.randomUUID();
 
+async function validatePublicJwk(jwk: JsonWebKey, role: "signing" | "encryption") {
+  if (!jwk || typeof jwk !== "object" || Array.isArray(jwk)) throw new Error("Public key tidak valid.");
+  const expected = ["crv","ext","key_ops","kty","x","y"];
+  const actual = Object.keys(jwk).sort();
+  if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index]) ||
+      jwk.kty !== "EC" || jwk.crv !== "P-256" || jwk.ext !== true ||
+      typeof jwk.x !== "string" || typeof jwk.y !== "string" || !Array.isArray(jwk.key_ops)) throw new Error("Public key tidak valid.");
+  const usages = role === "signing" ? ["verify"] : [];
+  if (JSON.stringify(jwk.key_ops) !== JSON.stringify(usages) || fromB64(jwk.x).byteLength !== 32 || fromB64(jwk.y).byteLength !== 32) throw new Error("Public key tidak valid.");
+  const algorithm = role === "signing" ? { name: "ECDSA", namedCurve: "P-256" } : { name: "ECDH", namedCurve: "P-256" };
+  const keyUsages: KeyUsage[] = role === "signing" ? ["verify"] : [];
+  await crypto.subtle.importKey("jwk", jwk, algorithm, true, keyUsages);
+}
+
 export type Person = { id: string; name: string; signingPublic: JsonWebKey; encryptionPublic: JsonWebKey; signingKid: string; encryptionKid: string; createdAt: string };
 type StoredPerson = Person & { signingPrivate: CryptoKey; encryptionPrivate: CryptoKey };
 const DB = "trustproof-keys-v1";
@@ -59,14 +73,14 @@ async function getStored(id: string): Promise<StoredPerson | undefined> {
     request.onerror = () => { db.close(); reject(request.error); };
   });
 }
-export async function createPerson(name: string): Promise<Person> {
+export async function createPerson(name: string, identityId = randomId()): Promise<Person> {
   const normalized = name.trim().slice(0, 60);
   if (!normalized) throw new Error("Nama diperlukan.");
   const signing = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
   const encryption = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
   const signingPublic = await crypto.subtle.exportKey("jwk", signing.publicKey);
   const encryptionPublic = await crypto.subtle.exportKey("jwk", encryption.publicKey);
-  const person: StoredPerson = { id: randomId(), name: normalized, signingPublic, encryptionPublic, signingPrivate: signing.privateKey, encryptionPrivate: encryption.privateKey, signingKid: await fingerprint(signingPublic), encryptionKid: await fingerprint(encryptionPublic), createdAt: new Date().toISOString() };
+  const person: StoredPerson = { id: identityId, name: normalized, signingPublic, encryptionPublic, signingPrivate: signing.privateKey, encryptionPrivate: encryption.privateKey, signingKid: await fingerprint(signingPublic), encryptionKid: await fingerprint(encryptionPublic), createdAt: new Date().toISOString() };
   await transaction<void>((store, resolve, reject) => { const r=store.add(person); r.onsuccess=()=>resolve(); r.onerror=()=>reject(r.error); });
   return { id:person.id,name:person.name,signingPublic:person.signingPublic,encryptionPublic:person.encryptionPublic,signingKid:person.signingKid,encryptionKid:person.encryptionKid,createdAt:person.createdAt };
 }
@@ -135,10 +149,15 @@ export async function verifyProof(input: unknown) {
   const parties = [header.owner, header.borrower];
   for (const party of parties) {
     if (!hasExactKeys(party, ["userId","signingKid","encryptionKid","signingPublicJwk","encryptionPublicJwk"]) ||
-        !party.userId || !party.signingPublicJwk || !party.encryptionPublicJwk ||
-        await fingerprint(party.signingPublicJwk) !== party.signingKid ||
-        await fingerprint(party.encryptionPublicJwk) !== party.encryptionKid ||
-        party.signingKid === party.encryptionKid) throw new Error("Snapshot public key tidak valid.");
+        typeof party.userId !== "string" || !party.userId || typeof party.signingKid !== "string" || typeof party.encryptionKid !== "string" ||
+        !party.signingPublicJwk || !party.encryptionPublicJwk || party.signingKid === party.encryptionKid) throw new Error("Snapshot public key tidak valid.");
+    try {
+      await validatePublicJwk(party.signingPublicJwk, "signing");
+      await validatePublicJwk(party.encryptionPublicJwk, "encryption");
+      if (await fingerprint(party.signingPublicJwk) !== party.signingKid || await fingerprint(party.encryptionPublicJwk) !== party.encryptionKid) throw new Error("fingerprint_mismatch");
+    } catch {
+      throw new Error("Snapshot public key tidak valid.");
+    }
   }
   const roles = new Set<string>();
   const rows = await Promise.all(proof.signatures.map(async (signature) => {

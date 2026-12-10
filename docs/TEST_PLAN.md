@@ -2,7 +2,7 @@
 
 Status 10 Desember 2026: **demo lokal sebagian berjalan dan smoke test Playwright tersedia; belum memenuhi P0 penuh**. Tabel ini adalah kewajiban pengujian, bukan laporan kelulusan. Seluruh kasus di bawah P0 kecuali yang ditandai P1. Gunakan data sintetis, bukan private key/dokumen nyata.
 
-Smoke test saat ini mencakup local key persistence, dua signature di satu browser, owner/borrower consent review, ekspor/impor proof, verifikasi lokal, tamper ciphertext, auth setup state tanpa env, viewport mobile, dan browser errors. Hasil hanya berlaku bagi subset ini; lihat [IMPLEMENTATION_LOG](IMPLEMENTATION_LOG.md). Supabase Auth live, dua akun, server challenges, invitation, DB transactions, dan RLS belum dites karena project belum tersedia.
+Smoke test saat ini mencakup local key persistence, dua signature di satu browser, owner/borrower consent review, ekspor/impor proof, verifikasi lokal, tamper ciphertext, private JWK rejection, Auth/onboarding setup state, API fail-closed tanpa keys, viewport mobile, dan browser errors. Hasil hanya berlaku bagi subset ini; lihat [IMPLEMENTATION_LOG](IMPLEMENTATION_LOG.md). Supabase Auth live, signed key registration, dua akun, invitation, DB transactions, dan RLS belum dites karena API keys belum dikonfigurasi dan migration belum diterapkan.
 
 ## 1. Lingkungan dan pelaporan
 Target Chrome dan Edge stabil yang tersedia pada hari implementasi; catat versi aktual, OS, origin dan commit SHA. Dua browser contexts/profiles persistent terpisah untuk A/B, satu C outsider, dan sesi anon. Jangan hanya menekan dua tombol untuk satu user.

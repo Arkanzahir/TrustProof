@@ -1,6 +1,8 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import canonicalize from "canonicalize";
 
 const executablePath = process.env.PLAYWRIGHT_BROWSER ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const browser = await chromium.launch({ headless: true, executablePath });
@@ -55,10 +57,20 @@ await page.getByText("Proof valid · 2/2").waitFor();
 await page.getByRole("button", { name: /Uji perubahan salinan/ }).click();
 await page.getByText(/Salinan dimodifikasi/).waitFor();
 assert.equal(await page.getByText("Proof belum lengkap atau tidak valid").count(), 1);
+const privateJwkProof = structuredClone(proof);
+privateJwkProof.payload.header.owner.signingPublicJwk.d = "THIS-IS-A-TEST-ONLY-PRIVATE-FIELD";
+privateJwkProof.payloadHash = createHash("sha256").update(canonicalize(privateJwkProof.payload)).digest("base64url");
+const privateJwkBytes = Buffer.from(JSON.stringify(privateJwkProof));
+await page.locator('input[type="file"]').setInputFiles({ name: "private-field.json", mimeType: "application/json", buffer: privateJwkBytes });
+await page.getByText("Snapshot public key tidak valid.").waitFor();
 
 const authPage = await browser.newPage();
 await authPage.goto(new URL("/login", process.env.TRUSTPROOF_URL ?? "http://localhost:3000").toString(), { waitUntil: "networkidle" });
 await authPage.getByText("Supabase belum terhubung.").waitFor();
+const registrationResponse = await authPage.request.post(new URL("/api/keys/register/challenge", process.env.TRUSTPROOF_URL ?? "http://localhost:3000").toString(), { data: {} });
+assert.equal(registrationResponse.status(), 503, "Key registration must fail closed without Supabase configuration");
+await authPage.goto(new URL("/onboarding/keys", process.env.TRUSTPROOF_URL ?? "http://localhost:3000").toString(), { waitUntil: "networkidle" });
+await authPage.getByRole("heading", { name: "Project belum siap" }).waitFor();
 await authPage.setViewportSize({ width: 390, height: 844 });
 assert.equal(await authPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, "Auth page must not overflow on mobile");
 await authPage.close();
