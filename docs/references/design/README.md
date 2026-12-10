@@ -33,7 +33,7 @@ Kartu inspector pada screenshot lanjutan **tidak disimpan** karena menampilkan b
 ![Referensi dropzone verifikasi](verification-reference.png)
 
 ## Atribusi dan keterbatasan
-Screenshot menampilkan kartu gambar dari beberapa produk; tidak tersedia tautan asal pasti untuk setiap kartu. Label/branding yang terlihat pada sebagian kartu bukan bukti seluruh gambar berasal dari Documenso, PandaDoc, Linear atau OpenSign. Jangan membuat atribusi palsu. Disimpan sebagai referensi yang diminta pengguna dalam repo private, bukan aset untuk didistribusikan dalam UI produk.
+Screenshot menampilkan kartu gambar dari beberapa produk; tidak tersedia tautan asal pasti untuk setiap kartu. Label/branding yang terlihat pada sebagian kartu bukan bukti seluruh gambar berasal dari Documenso, PandaDoc, Linear atau OpenSign. Jangan membuat atribusi palsu. Crop ini diterbitkan sebagai referensi visual akademik sesuai permintaan pengguna; bukan aset produk TrustProof dan tidak dipakai di UI aplikasi. Screenshot menunjukkan interface dan branding pihak ketiga, tanpa tautan asal per kartu dan tanpa pernyataan afiliasi. Untuk penggunaan di luar konteks dokumentasi akademik, gunakan tautan resmi di bawah dan minta izin pemilik aset bila diperlukan.
 
 Tautan resmi terverifikasi pada 10 Desember 2026:
 - [Documenso](https://documenso.com/) · [repo](https://github.com/documenso/documenso)
