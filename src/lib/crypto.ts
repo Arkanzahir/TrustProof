@@ -22,6 +22,7 @@ export const bytes = (value: unknown) => {
 export const digest = async (data: BufferSource) => toB64(await crypto.subtle.digest("SHA-256", data));
 export const fingerprint = async (key: JsonWebKey) => digest(bytes({ crv: key.crv, kty: key.kty, x: key.x, y: key.y }));
 export const randomId = () => crypto.randomUUID();
+export const randomToken = () => toB64(crypto.getRandomValues(new Uint8Array(32)));
 
 async function validatePublicJwk(jwk: JsonWebKey, role: "signing" | "encryption") {
   if (!jwk || typeof jwk !== "object" || Array.isArray(jwk)) throw new Error("Public key tidak valid.");
@@ -93,7 +94,12 @@ export async function sign(personId: string, data: BufferSource): Promise<string
 export async function encryptForBoth(ownerId: string, borrowerId: string, header: object, plaintext: Uint8Array) {
   const owner = await getStored(ownerId), borrower = await getStored(borrowerId);
   if (!owner || !borrower || owner.id === borrower.id) throw new Error("Diperlukan dua pengguna berbeda.");
-  const publicKey = await crypto.subtle.importKey("jwk", borrower.encryptionPublic, { name: "ECDH", namedCurve: "P-256" }, true, []);
+  return encryptForPublic(ownerId, borrower.encryptionPublic, header, plaintext);
+}
+export async function encryptForPublic(ownerId: string, borrowerPublicJwk: JsonWebKey, header: object, plaintext: Uint8Array) {
+  const owner = await getStored(ownerId);
+  if (!owner) throw new Error("Kunci pemilik tidak ditemukan pada perangkat ini.");
+  const publicKey = await crypto.subtle.importKey("jwk", borrowerPublicJwk, { name: "ECDH", namedCurve: "P-256" }, true, []);
   const shared = await crypto.subtle.deriveBits({ name: "ECDH", public: publicKey }, owner.encryptionPrivate, 256);
   const hkdf = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
   const salt = crypto.getRandomValues(new Uint8Array(32));

@@ -7,7 +7,7 @@ import { bytes, createPerson, listPeople, sign, type Person } from "@/lib/crypto
 
 type Registration = { registered: false } | { registered: true; keySetId: string; signingKid: string; encryptionKid: string; createdAt: string };
 
-export function KeyOnboarding({ userId, displayName }: { userId: string; displayName: string }) {
+export function KeyOnboarding({ userId, displayName, returnTo = "/dashboard" }: { userId: string; displayName: string; returnTo?: string }) {
   const [person, setPerson] = useState<Person | null>(null);
   const [registration, setRegistration] = useState<Registration | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,7 +78,7 @@ export function KeyOnboarding({ userId, displayName }: { userId: string; display
       <div className="key-registered"><Check size={18}/><div><b>Kunci akun terdaftar</b><span>Key set {registration.keySetId.slice(0,8)}…</span></div></div>
       {person ? <div className="key-fingerprint-list"><div><span>ECDSA P-256 · SIGNING</span><code>{registration.signingKid}</code></div><div><span>ECDH P-256 · ENCRYPTION</span><code>{registration.encryptionKid}</code></div></div> : <div className="auth-alert"><b>Private key tidak ada di browser ini.</b><span>Login tidak memulihkan private key. Pendaftaran akun tidak akan mengganti kunci lama atau membuka arsip yang terkunci.</span></div>}
       {message && <div className="auth-message" role="status">{message}</div>}
-      {registration?.registered && <Link className="secondary-button full onboarding-dashboard-link" href="/dashboard">Buka ruang kerja <ArrowRight size={16}/></Link>}
+      {registration?.registered && <Link className="secondary-button full onboarding-dashboard-link" href={returnTo}>Lanjutkan <ArrowRight size={16}/></Link>}
     </> : <>
       <div className="key-step"><div><KeyRound size={18}/></div><span><b>1. Buat pasangan kunci lokal</b><small>Private key nonextractable disimpan di IndexedDB.</small></span></div>
       <div className="key-step"><div><LockKeyhole size={18}/></div><span><b>2. Buktikan kepemilikan</b><small>Signing key menandatangani challenge server sekali pakai.</small></span></div>

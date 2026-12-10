@@ -1,6 +1,6 @@
 # Architecture & protocol contract
 
-Versi 1.0 · kontrak protokol; demo lokal tersedia, migrasi Supabase awal belum dijalankan.
+Versi 1.0 · kontrak protokol; demo lokal dan cloud account/agreement routes tersedia dalam pengerjaan.
 Normatif: MUST/wajib = gate P0. Perubahan protokol memerlukan schema version baru, fixture dan update dokumen.
 
 ## 1. Batas komponen
@@ -163,7 +163,7 @@ Challenge message exact schema:
 ```
 Server menyimpan seluruh challenge/context. Klien menandatangani UTF8(JCS(message)) dengan ECDSA signing key; tidak menerima nonce klien atau field kontekstual yang ditulis ulang. Backend merekonstruksi pesan, memverifikasi sesi/user/key/action/requestHash/origin/time dan signature. Challenge dikonsumsi **atomik dalam transaksi operasi** dan hanya sekali. Tantangan auth berbeda domain dari payload perjanjian, sehingga signature auth tidak dapat dipakai sebagai persetujuan.
 
-actionBody untuk sign = {agreementId, version, role, payloadHash, agreementSignature}; untuk freeze = {payload}; untuk lifecycle = {agreementId, expectedState, expectedPayloadHash, decision}. Auth proof fields tidak termasuk requestHash agar tidak melingkar. Request hash di challenge dihitung server dari candidate actionBody; saat eksekusi hitung ulang dan cocokkan.
+actionBody untuk sign = {agreementId, version, role, payloadHash, agreementSignature}; untuk freeze = {payload, invitationTokenHash}; untuk lifecycle = {agreementId, expectedState, expectedPayloadHash, decision}. Auth proof fields tidak termasuk requestHash agar tidak melingkar. Request hash di challenge dihitung server dari candidate actionBody; saat eksekusi hitung ulang dan cocokkan.
 Untuk registrasi: actionBody={candidateKeySetId, signingPublicJwk, encryptionPublicJwk}. Sesi valid menentukan UID. Candidate signing key menjadi key verifikasi, challenge mengikat fingerprint kedua public keys. Key set pertama memerlukan proof key calon dan sesi akun. Rotasi rutin memerlukan proof kunci lama; kehilangan kunci memakai alur pemulihan akun eksplisit sebagai key baru **untrusted**, bukan memulihkan key lama. Tambahkan rate limit (baseline 10 challenge/menit/user + pembatasan IP) dan payload limits, tanpa mencatat nonce/token di log.
 
 ## 8. Schema Postgres untuk migration implementasi
@@ -211,7 +211,7 @@ Semua protected endpoint validasi sesi dan membership per request; UI guard saja
 | POST /api/keys/recovery-reset | candidate set + new-key proof + explicit loss acknowledgement | New untrusted key set; old revoked; account recovery controls |
 | POST /api/participants/lookup | exact random account code | Minimal UID + public keys; rate limited |
 | GET /api/agreements | cursor/status | Participant-only minimal encrypted rows |
-| POST /api/agreements/freeze | payload + auth proof | Frozen hash + one-time invitation URL |
+| POST /api/agreements/freeze | payload + token hash + auth proof | Frozen hash + account-bound invitation URL; raw token stored only in browser fragment |
 | GET /api/agreements/[id] | none | Participant-only payload/signatures/state |
 | POST /api/invitations/consume | token | Membership-checked agreement ID |
 | POST /api/agreements/[id]/sign | version, role, payloadHash, agreementSignature + auth proof | Verified state/receipt |

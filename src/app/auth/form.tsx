@@ -15,6 +15,10 @@ export function AuthForm({ mode, configured }: { mode: "login" | "register"; con
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const isRegister = mode === "register";
+  const requestedNext = searchParams.get("next") ?? "";
+  const next = requestedNext === "/dashboard" || requestedNext === "/invite" || requestedNext === "/agreements/new" ||
+    /^\/agreements\/[0-9a-f-]{36}$/i.test(requestedNext)
+    ? requestedNext : "/onboarding/keys";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,15 +33,18 @@ export function AuthForm({ mode, configured }: { mode: "login" | "register"; con
           password,
           options: {
             data: { display_name: displayName.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fonboarding%2Fkeys`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
           },
         });
         if (error) throw error;
-        setMessage(data.session ? "Akun dibuat. Kamu sudah masuk." : "Cek email untuk menyelesaikan pendaftaran.");
+        if (data.session) {
+          router.replace(next);
+          router.refresh();
+        } else setMessage("Cek email untuk menyelesaikan pendaftaran.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
-        router.replace("/onboarding/keys");
+        router.replace(next);
         router.refresh();
       }
     } catch {

@@ -1,7 +1,7 @@
 # PRD — TrustProof
 
-Versi 1.0 · 10 Desember 2026 · Bahasa antarmuka utama: Indonesia.
-Status 10 Desember 2026: repository, dokumen dan project Supabase Free tersedia; URL project tersimpan lokal. Demo lokal berjalan sebagian; Auth, onboarding kunci, challenge registrasi dan RPC atomik sudah ditulis tetapi belum dihubungkan karena API keys belum dimasukkan. Undangan lintas browser, persistence agreement bersama, dan pengujian RLS belum tersedia. **Aplikasi belum memenuhi P0 atau Definition of Done.**
+Versi 1.0 · diperbarui 11 Desember 2026 · Bahasa antarmuka utama: Indonesia.
+Status 11 Desember 2026: demo lokal dan cloud account workspace tersedia. Project Supabase, API keys, schema awal, dan grant server sudah aktif; endpoint profil/kode akun, participant lookup, encrypted freeze, invitation consume, proof detail, serta borrower-sign challenge/transaction sudah ditulis. Migration transaksi perjanjian masih perlu dijalankan. Dua akun nyata, RLS, invitation, dan dual signatures cloud belum diuji end-to-end. **P0 dan Definition of Done belum terpenuhi.**
 Deadline mutlak: **17 Desember 2026, 10.00 WIB / 03.00 UTC**. Demo maksimal **5 menit**.
 
 ## 1. Masalah dan tujuan
@@ -88,6 +88,8 @@ Rincian ukuran komponen, referensi dan states ada di [DESIGN](docs/DESIGN.md).
 | /verify | Publik | Impor proof JSON lokal, signature A/B, trust, payload hash; opsional decrypt dengan key lokal | File salah, oversized, incomplete, unsupported schema, tampered, trust unknown |
 | /inspector | Publik (file lokal) | Byte count, digest, JWK publik, signature, HKDF metadata, ciphertext, langkah verifikasi | Tidak ada private key, shared secret atau plaintext default |
 | /settings/keys | Login | Fingerprint, status perangkat, pin counterpart, keterbatasan recovery, revoke/reset | Reset tidak memulihkan data; tidak mengganti key historis |
+
+Cloud routes available in source: `GET /api/profile`, `POST /api/participants/lookup`, `GET /api/agreements`, `POST /api/agreements/freeze/challenge`, `POST /api/agreements/freeze`, `POST /api/invitations/consume`, `GET /api/agreements/[id]`, and borrower-only challenge/sign routes. This is implementation progress, not evidence of cloud acceptance until the migration and two-user flow are exercised.
 
 Protected API contract dan schema database dirinci pada ARCHITECTURE. Semua halaman mempunyai focus state, label, error tekstual dan loading yang tidak mengklaim berhasil sebelum response.
 

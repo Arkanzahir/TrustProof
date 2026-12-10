@@ -1,5 +1,18 @@
 # Test plan — TrustProof
 
+## Cloud two-account acceptance (pending transaction migration)
+
+1. Apply `supabase/migrations/202612110002_agreement_transactions.sql` once after the initial schema and server grants.
+2. Use two distinct browser profiles. Register/log in A and B; register a separate ECDSA/ECDH key set in each profile. Record both account codes.
+3. From A, look up B by exact account code. Compare both full fingerprints through a separate channel; change either key in a test fixture and confirm freeze is rejected.
+4. Create a synthetic loan with A. Confirm the plaintext preview matches the encrypted/decrypted payload, the owner signs once, state is `awaiting_borrower`, and the invitation fragment contains no secret key or agreement plaintext.
+5. Open the fragment invitation in B, consume it while logged in as B, decrypt the canonical content, verify A's signature and hash, compare/pin A's fingerprints, then consent and sign.
+6. Confirm B's signature is valid, state becomes `completed`, and dashboard shows both participants. Export the proof and verify both signatures offline; mutate one ciphertext byte and confirm verification/decryption fails.
+7. Repeat invitation consume as account C, sign as A, replay B's challenge, change the payload after freeze, and directly query as anon/C. All must fail without disclosing plaintext.
+8. Use synthetic names, dates and terms only. Run this on an empty academic/test project; keep or clean up test records only through a separately reviewed admin-only SQL procedure.
+
+The transaction migration has not been applied and these live steps have not passed. Local E2E covers the separate same-browser demo only; it does not count as cloud acceptance.
+
 Status 10 Desember 2026: **demo lokal sebagian berjalan dan smoke test Playwright tersedia; belum memenuhi P0 penuh**. Tabel ini adalah kewajiban pengujian, bukan laporan kelulusan. Seluruh kasus di bawah P0 kecuali yang ditandai P1. Gunakan data sintetis, bukan private key/dokumen nyata.
 
 Smoke test saat ini mencakup local key persistence, dua signature di satu browser, owner/borrower consent review, ekspor/impor proof, verifikasi lokal, tamper ciphertext, private JWK rejection, Auth/onboarding setup state, API fail-closed tanpa keys, viewport mobile, dan browser errors. Hasil hanya berlaku bagi subset ini; lihat [IMPLEMENTATION_LOG](IMPLEMENTATION_LOG.md). Supabase Auth live, signed key registration, dua akun, invitation, DB transactions, dan RLS belum dites karena API keys belum dikonfigurasi dan migration belum diterapkan.

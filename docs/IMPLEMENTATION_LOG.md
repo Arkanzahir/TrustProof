@@ -23,12 +23,16 @@ The smoke test uses a fresh ephemeral browser context and synthetic data. It tes
 
 - Auth scaffold: Supabase SSR browser/server clients, proxy refresh, email/password login/register, callback, key onboarding, challenge and atomic key-registration routes compile and build. Local configuration has project URL, Publishable key and server Secret key. Publishable health check returned HTTP 200. After both SQL migrations were applied, all eight tables returned HTTP 200 through the server key; the registration RPC rejected a null challenge as expected. Keys were not printed. Signed-in Auth and key registration have not been exercised end to end.
 
+- Cloud workspace: account code/profile, exact-code participant lookup with public JWK thumbprint validation, account dashboard and agreement list routes are implemented.
+- Agreement flow in source: browser encrypts to the registered borrower key, verifies its own decrypted preview, pins both fingerprints only after explicit out-of-band comparison, owner freezes/signs through a challenge, and creates an account-bound invitation URL using a browser fragment token. Borrower invitation consume, detail proof verification/decryption, explicit fingerprint pin and second signature routes are implemented. The migration adding the required transaction RPCs is still pending; no signed-in two-account run has passed yet.
+- UI preview: after each build, local server was restarted; home stylesheet returned HTTP 200 and `/invite` returned 200. Protected profile API returned the expected 401 without a signed-in session.
+
 ## Supabase schema work
 - Added initial Postgres migration, participant read policies, direct-write revocation, and atomic key-registration RPC. User ran both the initial migration and follow-up server-role grant migration. Live checks confirmed all app tables are available to the server role. Browser-role RLS policies have not been tested with real user sessions. See docs/SUPABASE_SETUP.md.
 
 ## Outstanding release blockers
-- Supabase URL and keys are configured locally and database tables are available to the server role. A real signed-in key-registration flow still needs a test account. Shared Postgres agreement persistence is not implemented.
-- Key registration challenge routes and one atomic registration RPC are drafted but not run; agreement challenge-response, state transactions and invitations are not implemented. The RLS migration is not applied or tested.
+- Agreement transaction migration remains unapplied; a real two-account sign/freeze/consume flow and RLS user/outsider matrix still need testing.
+- Key recovery/revocation lifecycle, cloud print view, deletion/retention jobs, deployment and <=5 minute demo rehearsal are not implemented.
 - Fingerprint out-of-band comparison is described but local demo does not enforce an external trust channel.
 - The inspector and exported proof operate locally; proof records live in localStorage and are not synced or access-controlled.
 - Recovery, key revocation history, deletion/retention jobs, deployment and demo rehearsal are not implemented.
