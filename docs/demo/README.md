@@ -2,6 +2,8 @@
 
 Video demo adalah deliverable kelompok dan belum direkam untuk pengumpulan. Tugas meminta demo **website dan source code** melalui video berdurasi maksimal lima menit. Gunakan panduan ini untuk merekam walkthrough sendiri.
 
+Kalau pembagian tugasmu adalah presenter **website dan dekripsi**, gunakan [skrip lengkap presenter web dan dekripsi](SKRIP-WEB-DAN-DEKRIPSI.md), termasuk urutan klik, naskah per waktu, penjelasan teknis, dan jawaban tanya jawab.
+
 ## Persiapan sebelum merekam
 
 - Jalankan aplikasi dari repo TrustProof di `http://localhost:3000`.
