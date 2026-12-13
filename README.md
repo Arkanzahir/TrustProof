@@ -7,6 +7,15 @@ Demo akademik ECC untuk bukti kesepakatan peminjaman barang dua pihak.
 
 **Deadline akademik:** 17 Desember 2026, 10.00 WIB · demo maksimal 5 menit.
 
+## Deliverable final project
+
+- **Laporan:** [`LAPORAN.md`](LAPORAN.md) dan [PDF siap unduh](output/pdf/LAPORAN.pdf) — latar belakang, skema ECC, desain sistem, analisis keamanan, serta hasil dan batas pengujian. Lengkapi nama kelompok/anggota yang masih berupa placeholder sebelum dikumpulkan.
+- **Source code:** [repository publik TrustProof](https://github.com/Arkanzahir/TrustProof).
+- **Video demo:** direkam oleh kelompok; deliverable ini belum dibuat. Maksimal 5 menit dan wajib memperlihatkan website serta source code.
+- **Panduan demo dan naskah:** [`docs/demo/README.md`](docs/demo/README.md) dan [`docs/demo/NARASI.md`](docs/demo/NARASI.md).
+
+PDF dibuat dari `LAPORAN.md` menggunakan `python scripts/render-report-pdf.py`; generator memerlukan ReportLab dan font Arial pada Windows. Setelah mengubah laporan, jalankan ulang generator agar PDF tetap sesuai.
+
 ## Mulai lokal
 Prasyarat: Node.js 20.9 atau lebih baru dan pnpm 11.
 

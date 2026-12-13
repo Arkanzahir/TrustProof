@@ -6,6 +6,10 @@ dist/
 coverage/
 playwright-report/
 test-results/
+.demo-recording/
+.tmp-playwright/
+.python-packages/
+docs/demo/TrustProof-demo.webm
 .vercel/
 # Secrets and local state
 .env*
@@ -23,5 +27,7 @@ test-results/
 Thumbs.db
 tmp/
 output/
+!output/pdf/
+!output/pdf/LAPORAN.pdf
 *.tsbuildinfo
 # Do not commit course PDFs, full screenshots, account exports or real proofs.
